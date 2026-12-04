@@ -93,18 +93,29 @@ graph LR
 Data ingestion :
 ```mermaid
 graph LR
-        Data(["TAT-DQA JSON Data"]) --> Docs["JSON to Documents"]
+        Data[("TAT-DQA JSON Data")] --> Docs["JSON to Documents"]
         Docs --> Index[("Embeddings & Index")]
         Embedder["Embedder"] -->Index         
 ```
 Retrieval & Answer generation :
 ```mermaid
 graph LR
-       Q (["Query"])-> serach ["]
-```
+        Q(["Query"]) --> search["Search Algorithm"]
+        db[("Vector database")] --> search
+        search --> top[["Top K candidates"]]
+        Q --> prompt[["Prompt"]]
+        top --> prompt
+        prompt --> LLM["LLM"]
+        LLM --> PA[["Predicted Answer"]]
+        GD[("Golden Dataset")] --> GT[["Ground Truth"]]
+        GT --> answer[["Final Output"]]
+        PA --> answer
+```   
+The comprehensive architecture : 
+
 ```mermaid
 graph TD
-    subgraph Config["1. Configuration & Models"]
+    subgraph Config["1. Embedding & LLM Selection"]
         direction LR
         Env(["Load .env"]) --> LLM["Create LLM"]
         Env --> Embedder["Create Embedder"]
@@ -114,19 +125,22 @@ graph TD
 
     subgraph Ingestion["2. Data Ingestion"]
         direction LR
-        Data(["Raw Data"]) --> Docs["JSON to Documents"]
-        Docs --> Index[("Embeddings & Index")]
-        Embedder -.->|"embedder"| Index
+        Data[("TAT-DQA JSON Data")] --> Docs["JSON to Documents"]
+        Docs --> Index[("Vector DB / Embeddings & Index")]
+        Embedder -.->|"embeds"| Index
     end
 
-    subgraph Retrieval["3. Query & Generation"]
+    subgraph Retrieval["3. Retrieval & Answer Generation"]
         direction LR
-        Q(["User Question"]) --> Search["Search Algorithm"]
-        Index -->|"search space"| Search
+        Q(["Query"]) --> Search["Search Algorithm"]
+        Index --> Search
         Search --> TopK[["Top-K Candidates"]]
-        TopK -->|"context"| Prompt["Build Prompt"]
-        Q -->|"question"| Prompt
+        Q --> Prompt[["Prompt"]]
+        TopK --> Prompt
         Prompt --> LLM
-        LLM --> Answer(["Final Answer"])
+        LLM --> PA[["Predicted Answer"]]
+        GD[("Golden Dataset")] --> GT[["Ground Truth"]]
+        PA --> Output(["Final Output"])
+        GT --> Output
     end
 ```
