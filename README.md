@@ -1,44 +1,65 @@
-# Multi-Modal Retrieval
 
-Retrieve relevant pages from a PDF using SigLIP image and text embeddings.
 
-## Project Status
+A RAG pipeline for answering questions from the TAT-DQA dataset. The scope of the project is to benchmark embedding and small-sized/quantized LLM models on their respective retrieval and generation quality performance. 
 
-Early-stage multimodal retrieval prototype.
+# Current state 
 
-## Setup
-
-Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+   The code for the rag pipeline is set up with configurable model selection. 
+ 
+     
+## Installation
 
 ```bash
+git clone <your-repository-url>
+cd Multi-modal-Retrieval
 uv sync
 ```
 
-Put a PDF at:
+##  Dataset 
+ The dataset used is TAT-DQA.
+ Download it from here
+ Place it under Data/ folder
+ The file system should look like :
+ 
+ ```text
+ ├── data
+  ├── TAT-DQA
+   │   ├── dev
+   │   ├── tatdqa_dataset_dev.json
+   │   ├── tatdqa_dataset_test.json
+   │   ├── tatdqa_dataset_test_gold.json
+   │   ├── tatdqa_dataset_train.json
+   │   ├── tatdqa_docs_dev.zip
+   │   ├── tatdqa_docs_test.zip
+   │   ├── tatdqa_docs_train.zip
+   │   ├── test
+   │   └── train
+   └── TAT-DQA-20261014T225113Z-1-001.zip
+```
 
+## Environment
+  Create .env and copy content from toy_env into it. 
+  Add your API_keys.
+
+## Model configuration 
+
+Edit models.yaml :
 ```text
-data/
+
+embedding:
+  provider: sentence-transformers
+  model: sentence-transformers/all-MiniLM-L6-v2
+
+llm:
+  provider: huggingface
+  model: Qwen/Qwen3-8B
+  temperature: 0
+  quantization: true
+
 ```
 
-Run the example:
+| Model Type       | Supported providers                           |
+| :--------------- | :-------------------------------------------- |
+| Embedding models | Hugging face ( sentence-transformers), Google |
+| LLMs             | Ollama, Hugging face, Google                  |
 
-```bash
-uv run python -m multi_modal_retrieval.smoke
-```
-
-The first run downloads the SigLIP model from Hugging Face. The script renders
-the PDF pages, embeds them, embeds the search query, and prints the five most
-similar pages.
-
-Change the query in `src/multi_modal_retrieval/smoke.py` to search for another
-topic.
-
-## Development
-
-```bash
-uv run pytest
-uv run pre-commit run --all-files
-```
-
-This project currently ranks pages. It does not yet generate answers from the
-retrieved content.
