@@ -6,6 +6,77 @@ A RAG pipeline for answering questions from the TAT-DQA dataset. The scope of th
 
    The code for the rag pipeline is set up with configurable model selection. 
 
+## Architecture
+
+Architecture overview : 
+```mermaid
+graph LR
+    1["Embedding & LLM slection"] --> 2["Data ingestion"]
+    2 --> 3["Retrieval & answer generation"]
+```
+Embedding & LLM slection :
+```mermaid
+graph LR
+        Env(["Load .env"]) --> LLM["Create LLM"]
+        Env --> Embedder["Create Embedder"]
+        Cfg(["Load Model Config"]) --> LLM
+        Cfg --> Embedder
+```
+Data ingestion :
+```mermaid
+graph LR
+        Data[("TAT-DQA JSON Data")] --> Docs["JSON to Documents"]
+        Docs --> Index[("Embeddings & Index")]
+        Embedder["Embedder"] -->Index         
+```
+Retrieval & Answer generation :
+```mermaid
+graph LR
+        Q(["Query"]) --> search["Search Algorithm"]
+        db[("Vector database")] --> search
+        search --> top[["Top K candidates"]]
+        Q --> prompt[["Prompt"]]
+        top --> prompt
+        prompt --> LLM["LLM"]
+        LLM --> PA[["Predicted Answer"]]
+        GD[("Golden Dataset")] --> GT[["Ground Truth"]]
+        GT --> answer[["Final Output"]]
+        PA --> answer
+```   
+The comprehensive architecture : 
+
+```mermaid
+graph TD
+    subgraph Config["1. Embedding & LLM Selection"]
+        direction LR
+        Env(["Load .env"]) --> LLM["Create LLM"]
+        Env --> Embedder["Create Embedder"]
+        Cfg(["Load Model Config"]) --> LLM
+        Cfg --> Embedder
+    end
+
+    subgraph Ingestion["2. Data Ingestion"]
+        direction LR
+        Data[("TAT-DQA JSON Data")] --> Docs["JSON to Documents"]
+        Docs --> Index[("Vector DB / Embeddings & Index")]
+        Embedder -.->|"embeds"| Index
+    end
+
+    subgraph Retrieval["3. Retrieval & Answer Generation"]
+        direction LR
+        Q(["Query"]) --> Search["Search Algorithm"]
+        Index -.-> |"Vector db"| Search
+        Search --> TopK[["Top-K Candidates"]]
+        Q --> Prompt[["Prompt"]]
+        TopK --> Prompt
+        LLM-.-> |"LLM"| AI(["LLM"])
+        Prompt --> AI
+        AI --> PA[["Predicted Answer"]]
+        GD[("Golden Dataset")] --> GT[["Ground Truth"]]
+        PA --> Output(["Final Output"])
+        GT --> Output
+    end
+```
 
      
 ## Installation
@@ -74,73 +145,3 @@ llm:
 The vector database is stored in .chroma/<embedding-model>/.
 It is created automatically when the pipeline starts.
 
-## Architecture
-
-Architecture overview : 
-```mermaid
-graph LR
-    1["Embedding & LLM slection"] --> 2["Data ingestion"]
-    2 --> 3["Retrieval & answer generation"]
-```
-Embedding & LLM slection :
-```mermaid
-graph LR
-        Env(["Load .env"]) --> LLM["Create LLM"]
-        Env --> Embedder["Create Embedder"]
-        Cfg(["Load Model Config"]) --> LLM
-        Cfg --> Embedder
-```
-Data ingestion :
-```mermaid
-graph LR
-        Data[("TAT-DQA JSON Data")] --> Docs["JSON to Documents"]
-        Docs --> Index[("Embeddings & Index")]
-        Embedder["Embedder"] -->Index         
-```
-Retrieval & Answer generation :
-```mermaid
-graph LR
-        Q(["Query"]) --> search["Search Algorithm"]
-        db[("Vector database")] --> search
-        search --> top[["Top K candidates"]]
-        Q --> prompt[["Prompt"]]
-        top --> prompt
-        prompt --> LLM["LLM"]
-        LLM --> PA[["Predicted Answer"]]
-        GD[("Golden Dataset")] --> GT[["Ground Truth"]]
-        GT --> answer[["Final Output"]]
-        PA --> answer
-```   
-The comprehensive architecture : 
-
-```mermaid
-graph TD
-    subgraph Config["1. Embedding & LLM Selection"]
-        direction LR
-        Env(["Load .env"]) --> LLM["Create LLM"]
-        Env --> Embedder["Create Embedder"]
-        Cfg(["Load Model Config"]) --> LLM
-        Cfg --> Embedder
-    end
-
-    subgraph Ingestion["2. Data Ingestion"]
-        direction LR
-        Data[("TAT-DQA JSON Data")] --> Docs["JSON to Documents"]
-        Docs --> Index[("Vector DB / Embeddings & Index")]
-        Embedder -.->|"embeds"| Index
-    end
-
-    subgraph Retrieval["3. Retrieval & Answer Generation"]
-        direction LR
-        Q(["Query"]) --> Search["Search Algorithm"]
-        Index --> Search
-        Search --> TopK[["Top-K Candidates"]]
-        Q --> Prompt[["Prompt"]]
-        TopK --> Prompt
-        Prompt --> LLM
-        LLM --> PA[["Predicted Answer"]]
-        GD[("Golden Dataset")] --> GT[["Ground Truth"]]
-        PA --> Output(["Final Output"])
-        GT --> Output
-    end
-```
