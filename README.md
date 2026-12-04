@@ -82,7 +82,7 @@ graph TD
 ## Installation
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/anas-new-horizon/Multi-modal-Retrieval.git
 cd Multi-modal-Retrieval
 uv sync
 ```
@@ -90,7 +90,8 @@ uv sync
 ##  Dataset 
  The dataset used is [TAT-DQA](https://github.com/NExTplusplus/TAT-DQA).
  Download it [here](https://drive.google.com/drive/folders/1SGpZyRWqycMd_dZim1ygvWhl5KdJYDR2)
- Place it under Data/
+ 
+ Create data/ folder and Place the dataset under it
  The file system should look like :
  
  ```text
@@ -142,6 +143,6 @@ llm:
    uv run python -m multi_modal_retrieval.question_answer
 ```
 
-The vector database is stored in .chroma/<embedding-model>/.
+The vector database is stored in .chroma/"embedding-model"/.
 It is created automatically when the pipeline starts.
 
