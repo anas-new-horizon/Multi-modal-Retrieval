@@ -5,7 +5,8 @@ A RAG pipeline for answering questions from the TAT-DQA dataset. The scope of th
 # Current state 
 
    The code for the rag pipeline is set up with configurable model selection. 
- 
+
+
      
 ## Installation
 
@@ -16,9 +17,9 @@ uv sync
 ```
 
 ##  Dataset 
- The dataset used is TAT-DQA.
- Download it from here
- Place it under Data/ folder
+ The dataset used is [TAT-DQA](https://github.com/NExTplusplus/TAT-DQA).
+ Download it [here](https://drive.google.com/drive/folders/1SGpZyRWqycMd_dZim1ygvWhl5KdJYDR2)
+ Place it under Data/
  The file system should look like :
  
  ```text
@@ -63,3 +64,69 @@ llm:
 | Embedding models | Hugging face ( sentence-transformers), Google |
 | LLMs             | Ollama, Hugging face, Google                  |
 
+## Running
+  Run the example question-answer pipeline:
+
+```bash
+   uv run python -m multi_modal_retrieval.question_answer
+```
+
+The vector database is stored in .chroma/<embedding-model>/.
+It is created automatically when the pipeline starts.
+
+## Architecture
+
+Architecture overview : 
+```mermaid
+graph LR
+    1["Embedding & LLM slection"] --> 2["Data ingestion"]
+    2 --> 3["Retrieval & answer generation"]
+```
+Embedding & LLM slection :
+```mermaid
+graph LR
+        Env(["Load .env"]) --> LLM["Create LLM"]
+        Env --> Embedder["Create Embedder"]
+        Cfg(["Load Model Config"]) --> LLM
+        Cfg --> Embedder
+```
+Data ingestion :
+```mermaid
+graph LR
+        Data(["TAT-DQA JSON Data"]) --> Docs["JSON to Documents"]
+        Docs --> Index[("Embeddings & Index")]
+        Embedder["Embedder"] -->Index         
+```
+Retrieval & Answer generation :
+```mermaid
+graph LR
+       Q (["Query"])-> serach ["]
+```
+```mermaid
+graph TD
+    subgraph Config["1. Configuration & Models"]
+        direction LR
+        Env(["Load .env"]) --> LLM["Create LLM"]
+        Env --> Embedder["Create Embedder"]
+        Cfg(["Load Model Config"]) --> LLM
+        Cfg --> Embedder
+    end
+
+    subgraph Ingestion["2. Data Ingestion"]
+        direction LR
+        Data(["Raw Data"]) --> Docs["JSON to Documents"]
+        Docs --> Index[("Embeddings & Index")]
+        Embedder -.->|"embedder"| Index
+    end
+
+    subgraph Retrieval["3. Query & Generation"]
+        direction LR
+        Q(["User Question"]) --> Search["Search Algorithm"]
+        Index -->|"search space"| Search
+        Search --> TopK[["Top-K Candidates"]]
+        TopK -->|"context"| Prompt["Build Prompt"]
+        Q -->|"question"| Prompt
+        Prompt --> LLM
+        LLM --> Answer(["Final Answer"])
+    end
+```
