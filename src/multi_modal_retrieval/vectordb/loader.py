@@ -6,7 +6,7 @@ import json
 
 from langchain_core.documents import Document
 
-from multi_modal_retrieval.setup import Paths
+from multi_modal_retrieval.utils.setup import Paths
 
 
 def load_documents_from_directory(base_directory: Paths):
@@ -48,7 +48,14 @@ def load_documents_from_directory(base_directory: Paths):
                 if not text:
                     continue
 
-                left, top, right, bottom = block["bbox"]
+                block_uuid = block.get("uuid")
+                if not block_uuid:
+                    raise ValueError("Every text block must have a nonempty UUID.")
+
+                bbox = block["bbox"]
+                if not isinstance(bbox, list) or len(bbox) != 4:
+                    raise ValueError("Every text block must have a four-value bbox.")
+                left, top, right, bottom = bbox
 
                 documents.append(
                     Document(
@@ -56,7 +63,7 @@ def load_documents_from_directory(base_directory: Paths):
                         metadata={
                             "document_id": filename,
                             "page_number": page_number,
-                            "block_uuid": block["uuid"],
+                            "block_uuid": block_uuid,
                             "block_order": block["order"],
                             "bbox_left": left,
                             "bbox_top": top,
