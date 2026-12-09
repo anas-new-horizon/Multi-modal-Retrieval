@@ -8,7 +8,7 @@ class Paths:
 
     def __init__(self) -> None:
         """Initialize paths relative to the repository root."""
-        self.base_path = Path(__file__).resolve().parents[2]
+        self.base_path = Path(__file__).resolve().parents[3]
 
     def data(self) -> Path:
         """Return the root directory for the TAT-DQA dataset.
@@ -28,6 +28,8 @@ class Paths:
         Returns:
             The path to the document JSON file.
         """
+        if not filename:
+            raise ValueError("filename must not be empty")
         return self.data() / split / f"{filename}.json"
 
     def qa_data(self, split: str) -> Path:
@@ -40,3 +42,14 @@ class Paths:
             The path to the split's dataset JSON file.
         """
         return self.data() / f"tatdqa_dataset_{split}.json"
+
+    def chroma_directory(self, model_name: str) -> Path:
+        """Build the path to the Chroma vector database directory for a given embedding model.
+
+        Args:
+            model_name: The name of the embedding model.
+
+        Returns:
+            The path to the Chroma vector database directory.
+        """
+        return self.base_path / ".chroma" / model_name
