@@ -1,0 +1,9 @@
+embedding:
+  provider: sentence-transformers  # google | sentence-transformers
+  model: sentence-transformers/all-MiniLM-L6-v2
+
+llm:
+  provider: huggingface   # google | huggingface | ollama
+  model: Qwen/Qwen3-1.7B
+  temperature: 0
+  quantization: false  # only for huggingface provider, set to false if you want to use full precision
