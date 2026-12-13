@@ -12,3 +12,12 @@ __pycache__/
 
 #data
 data/
+
+#tmp
+tmp/
+
+#env variables
+*.env
+
+# Chroma persistent storage
+.chroma/

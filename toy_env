@@ -1,0 +1,8 @@
+
+#Project root directory
+Project_Root = "your-repo-path"
+
+
+# API Keys for various services
+Gemini_API_Key = "your-key"
+LANGCHAIN_API_KEY = "your-key"
